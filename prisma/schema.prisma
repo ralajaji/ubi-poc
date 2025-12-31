@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["int", "dm_ipsearch", "public"]
+}
+
+model TrademarkApplicationAppeal {
+  request_number      String    @id
+  created_date        DateTime
+  application_number  String
+  decision            String?
+  decision_timestamp  DateTime?
+
+  @@map("int__tm_application_appeals")
+  @@schema("int")
+}
+
+model TrademarkTransactionCamunda {
+  application_number String
+  task_def_key_      String
+  start_time_        DateTime
+  note               String?
+
+  @@id([application_number, task_def_key_, start_time_])
+  @@map("int__tm_transactions_camunda")
+  @@schema("int")
+  @@index([application_number, task_def_key_])
+}
+
+model VwIpSearchTrademark {
+  tmid          String  @id
+  img_nexuo_id  String?
+
+  @@map("vw_ipsearch_trademark")
+  @@schema("dm_ipsearch")
+}
+
+model VwIpInformationTrademark {
+  tmid        String  @id
+  category    String?
+  arabicname  String?
+  englishname String?
+
+  @@map("vw_ip_information_trademarks")
+  @@schema("public")
+}
